@@ -33,7 +33,9 @@ const DATASET_COLUMNS = [
   'sus_b',
   'preference',
   'completed_at',
-  'feedback'
+  'feedback',
+  'sus_a_items',
+  'sus_b_items'
 ];
 
 const DETAIL_COLUMNS = [
@@ -47,6 +49,7 @@ const DETAIL_COLUMNS = [
   'scenario_b',
   'vb_ringkasan_tap',
   'vb_region_ids',
+  'vb_points_json',
   'preference',
   'feedback'
 ];

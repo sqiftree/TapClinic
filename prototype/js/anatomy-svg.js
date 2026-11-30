@@ -174,7 +174,91 @@
       labelId: 'Kepala & Wajah',
       cx: 160,
       cy: 48,
-      path: 'M 110,0 L 210,0 L 210,88 L 110,88 Z'
+      path: 'M 110,0 L 210,0 L 210,88 L 110,88 Z',
+      legacy: true
+    },
+    // Sub-zona kepala tampak depan. Kiri/kanan mengikuti sisi pasien,
+    // jadi "kiri" muncul di sisi kanan layar, sama seperti zona dada.
+    front_head_dahi: {
+      id: 'front_head_dahi',
+      side: 'front',
+      parentId: 'front_head',
+      labelId: 'Dahi & Ubun-ubun',
+      cx: 160,
+      cy: 16,
+      path: 'M 110,0 L 210,0 L 210,30 L 110,30 Z'
+    },
+    front_head_mata_kanan: {
+      id: 'front_head_mata_kanan',
+      side: 'front',
+      parentId: 'front_head',
+      labelId: 'Mata Kanan',
+      cx: 142,
+      cy: 41,
+      path: 'M 124,30 L 160,30 L 160,52 L 124,52 Z'
+    },
+    front_head_mata_kiri: {
+      id: 'front_head_mata_kiri',
+      side: 'front',
+      parentId: 'front_head',
+      labelId: 'Mata Kiri',
+      cx: 178,
+      cy: 41,
+      path: 'M 160,30 L 196,30 L 196,52 L 160,52 Z'
+    },
+    front_head_telinga_kanan: {
+      id: 'front_head_telinga_kanan',
+      side: 'front',
+      parentId: 'front_head',
+      labelId: 'Telinga Kanan',
+      cx: 117,
+      cy: 49,
+      path: 'M 110,30 L 124,30 L 124,68 L 110,68 Z'
+    },
+    front_head_telinga_kiri: {
+      id: 'front_head_telinga_kiri',
+      side: 'front',
+      parentId: 'front_head',
+      labelId: 'Telinga Kiri',
+      cx: 203,
+      cy: 49,
+      path: 'M 196,30 L 210,30 L 210,68 L 196,68 Z'
+    },
+    front_head_hidung: {
+      id: 'front_head_hidung',
+      side: 'front',
+      parentId: 'front_head',
+      labelId: 'Hidung',
+      cx: 160,
+      cy: 60,
+      path: 'M 148,52 L 172,52 L 172,68 L 148,68 Z'
+    },
+    front_head_pipi_kanan: {
+      id: 'front_head_pipi_kanan',
+      side: 'front',
+      parentId: 'front_head',
+      labelId: 'Pipi Kanan',
+      cx: 136,
+      cy: 60,
+      path: 'M 124,52 L 148,52 L 148,68 L 124,68 Z'
+    },
+    front_head_pipi_kiri: {
+      id: 'front_head_pipi_kiri',
+      side: 'front',
+      parentId: 'front_head',
+      labelId: 'Pipi Kiri',
+      cx: 184,
+      cy: 60,
+      path: 'M 172,52 L 196,52 L 196,68 L 172,68 Z'
+    },
+    front_head_mulut_dagu: {
+      id: 'front_head_mulut_dagu',
+      side: 'front',
+      parentId: 'front_head',
+      labelId: 'Mulut & Dagu',
+      cx: 160,
+      cy: 78,
+      path: 'M 110,68 L 210,68 L 210,88 L 110,88 Z'
     },
     front_neck: {
       id: 'front_neck',
@@ -287,7 +371,26 @@
       labelId: 'Kepala Belakang',
       cx: 160,
       cy: 48,
-      path: 'M 110,0 L 210,0 L 210,88 L 110,88 Z'
+      path: 'M 110,0 L 210,0 L 210,88 L 110,88 Z',
+      legacy: true
+    },
+    back_head_kranium: {
+      id: 'back_head_kranium',
+      side: 'back',
+      parentId: 'back_head',
+      labelId: 'Kranium (Belakang Kepala)',
+      cx: 160,
+      cy: 26,
+      path: 'M 110,0 L 210,0 L 210,52 L 110,52 Z'
+    },
+    back_head_tengkuk_atas: {
+      id: 'back_head_tengkuk_atas',
+      side: 'back',
+      parentId: 'back_head',
+      labelId: 'Tengkuk Atas',
+      cx: 160,
+      cy: 70,
+      path: 'M 110,52 L 210,52 L 210,88 L 110,88 Z'
     },
     back_neck: {
       id: 'back_neck',
@@ -398,7 +501,12 @@
   let svgInstanceCounter = 0;
 
   function getRegionsBySide(side) {
-    return Object.values(ANATOMY_REGIONS).filter((r) => r.side === side);
+    return Object.values(ANATOMY_REGIONS).filter((r) => r.side === side && !r.legacy);
+  }
+
+  function resolveParentRegion(regionId) {
+    const region = ANATOMY_REGIONS[regionId];
+    return region && region.parentId ? region.parentId : regionId;
   }
 
   function renderBodySvg(options) {
@@ -425,23 +533,42 @@
       })
       .join('');
 
+    const pendingPoint =
+      opts.pendingPoint &&
+      Number.isFinite(opts.pendingPoint.x) &&
+      Number.isFinite(opts.pendingPoint.y)
+        ? opts.pendingPoint
+        : null;
+
+    const pinXY = (entry, region) =>
+      entry && Number.isFinite(entry.x) && Number.isFinite(entry.y)
+        ? { x: entry.x, y: entry.y, exact: true }
+        : { x: region.cx, y: region.cy, exact: false };
+
     const painPins = regions
       .filter((r) => Boolean(entries[r.id]) || selectedRegionId === r.id)
       .map((r) => {
         const entry = entries[r.id];
         if (entry) {
           const sev = TC.Icons.getSeverityBucket(entry.intensity);
+          const pos = pinXY(entry, r);
           return `
-            <g class="pain-pin-group" transform="translate(${r.cx}, ${r.cy})">
-              <circle class="pain-pin-pulse" cx="0" cy="0" r="14" fill="${sev.color}" opacity="0.45"></circle>
-              <circle cx="0" cy="0" r="12" fill="${sev.color}" stroke="#ffffff" stroke-width="2.2"></circle>
-              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${entry.intensity}</text>
+            <g class="pain-pin-group" data-region-id="${r.id}" data-x="${pos.x}" data-y="${pos.y}">
+              <circle class="pain-pin-pulse" cx="${pos.x}" cy="${pos.y}" r="14" fill="${sev.color}" opacity="0.45"></circle>
+              ${
+                pos.exact
+                  ? `<circle cx="${pos.x}" cy="${pos.y}" r="17" fill="none" stroke="${sev.color}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"></circle>`
+                  : ''
+              }
+              <circle cx="${pos.x}" cy="${pos.y}" r="12" fill="${sev.color}" stroke="#ffffff" stroke-width="2.2"></circle>
+              <text x="${pos.x}" y="${pos.y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${entry.intensity}</text>
             </g>`;
         }
+        const pos = pendingPoint || { x: r.cx, y: r.cy, exact: false };
         return `
-          <g class="pain-pin-group" transform="translate(${r.cx}, ${r.cy})">
-            <circle class="pain-pin-pulse" cx="0" cy="0" r="14" fill="#ef4444" opacity="0.5"></circle>
-            <circle cx="0" cy="0" r="9" fill="#ef4444" stroke="#ffffff" stroke-width="2.4"></circle>
+          <g class="pain-pin-group" data-region-id="${r.id}" data-x="${pos.x}" data-y="${pos.y}">
+            <circle class="pain-pin-pulse" cx="${pos.x}" cy="${pos.y}" r="14" fill="#ef4444" opacity="0.5"></circle>
+            <circle cx="${pos.x}" cy="${pos.y}" r="9" fill="#ef4444" stroke="#ffffff" stroke-width="2.4"></circle>
           </g>`;
       })
       .join('');
@@ -482,6 +609,7 @@
     BODY_OUTLINE_PATH,
     ANATOMY_REGIONS,
     getRegionsBySide,
+    resolveParentRegion,
     renderBodySvg
   };
 })(window);

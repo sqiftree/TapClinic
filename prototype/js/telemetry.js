@@ -38,7 +38,10 @@
     'va_gejala_ketik',
     'va_skala_nyeri',
     'vb_ringkasan_tap',
-    'vb_region_ids'
+    'vb_region_ids',
+    'vb_points_json',
+    'sus_a_items',
+    'sus_b_items'
   ];
 
   // Fallback memori jika localStorage diblokir (mis. mode privat ketat)

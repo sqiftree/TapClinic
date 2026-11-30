@@ -29,9 +29,10 @@ Dokumen ini menjadi panduan standar pelaksanaan uji kebergunaan komparatif antar
 1. ***Task Completion Time* (detik)**: Diukur otomatis oleh `TaskTracker` menggunakan `performance.now()` dari kemunculan antarmuka hingga pengiriman ringkasan akhir.
 2. ***Error Count* (jumlah kesalahan)**:
    - Varian B: ketukan di luar siluet anatomi (`mis_tap`), pembatalan area baru tanpa simpan (`cancel_region`), atau upaya selesai saat belum ada titik nyeri.
-   - Varian A: galat validasi kolom wajib kosong (`validation_error`), navigasi mundur untuk revisi (`back_step`), serta rasio revisi ketikan (`floor(backspaces / 5)`).
-3. ***System Usability Scale* (SUS)**: Skor komposit 0–100 dari 10 butir kuesioner standar Brooke dalam Bahasa Indonesia (`study/sus-instrument-id.md`).
+   - Varian A: galat validasi kolom wajib kosong (`validation_error`) dan navigasi mundur untuk revisi (`back_step`). Rasio revisi ketikan (`floor(backspaces / 5)`) dihitung sebagai metrik turunan saat analisis, bukan ditambahkan ke `errors_a`, karena `TaskTracker` hanya mencatat dua jenis galat di atas.
+3. ***System Usability Scale* (SUS)**: Skor komposit 0–100 dari 10 butir kuesioner standar Brooke dalam Bahasa Indonesia (`study/sus-instrument-id.md`). Jawaban mentah 10 butir disimpan di `sus_a_items` dan `sus_b_items` agar skor bisa diaudit ulang.
 4. **Preferensi & Kovariat**: Pilihan preferensi subjektif (`A`, `B`, `Equal`), usia, jenis kelamin, riwayat klinik kampus, serta skor rata-rata 3-butir literasi kesehatan.
+5. **Presisi Titik Tap (khusus Varian B)**: Koordinat `x`, `y` dalam ruang SVG, jarak dari pusat zona (`distFromCentroid`), dan mode input (`pointer` atau `keyboard`) dicatat per keluhan. Metrik ini dipakai untuk menilai apakah pembagian zona tubuh terlalu kasar, bukan sebagai variabel uji utama.
 
 ---
 

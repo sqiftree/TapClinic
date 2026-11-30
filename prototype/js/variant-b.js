@@ -42,6 +42,51 @@
       </svg>`;
   }
 
+  function round1(n) {
+    return Math.round(n * 10) / 10;
+  }
+
+  // Konversi koordinat klik layar ke koordinat viewBox SVG.
+  // Dipakai supaya titik keluhan mengikuti posisi jari, bukan centroid zona.
+  function pointFromEvent(svgEl, ev, region) {
+    if (!svgEl || !ev || typeof ev.clientX !== 'number') return null;
+    let x = null;
+    let y = null;
+    // getScreenCTM sudah memperhitungkan letterboxing preserveAspectRatio dan CSS transform,
+    // jadi lebih akurat daripada rasio lebar/tinggi mentah.
+    if (svgEl.createSVGPoint && svgEl.getScreenCTM) {
+      const ctm = svgEl.getScreenCTM();
+      if (ctm) {
+        const pt = svgEl.createSVGPoint();
+        pt.x = ev.clientX;
+        pt.y = ev.clientY;
+        const local = pt.matrixTransform(ctm.inverse());
+        x = local.x;
+        y = local.y;
+      }
+    }
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      const vb = svgEl.viewBox && svgEl.viewBox.baseVal;
+      const rect = svgEl.getBoundingClientRect();
+      if (!vb || !rect.width || !rect.height) return null;
+      const scale = Math.min(rect.width / vb.width, rect.height / vb.height);
+      const offX = rect.left + (rect.width - vb.width * scale) / 2;
+      const offY = rect.top + (rect.height - vb.height * scale) / 2;
+      x = vb.x + (ev.clientX - offX) / scale;
+      y = vb.y + (ev.clientY - offY) / scale;
+    }
+    x = round1(x);
+    y = round1(y);
+    const cx = region ? region.cx : 160;
+    const cy = region ? region.cy : 340;
+    return {
+      x,
+      y,
+      distFromCentroid: round1(Math.hypot(x - cx, y - cy)),
+      inputMode: 'pointer'
+    };
+  }
+
   function mountVariantB(container, options) {
     const opts = options || {};
     const onComplete = typeof opts.onComplete === 'function' ? opts.onComplete : null;
@@ -55,12 +100,17 @@
       activeRegionId: null,
       draft: createEmptyDraft(),
       entries: {},
+      pendingPoint: null,
       lastMetrics: null
     };
 
-    function selectRegion(regionId) {
+    function selectRegion(regionId, point) {
       const existing = state.entries[regionId];
       state.activeRegionId = regionId;
+      state.pendingPoint =
+        point || (existing && existing.x !== null && existing.x !== undefined
+          ? { x: existing.x, y: existing.y, distFromCentroid: existing.distFromCentroid, inputMode: existing.inputMode || 'pointer' }
+          : null);
       state.draft = existing
         ? {
             sensation: existing.sensation,
@@ -83,8 +133,18 @@
 
     function commitDraftToEntries() {
       if (!isDraftComplete()) return false;
+      const pt = state.pendingPoint || {
+        x: null,
+        y: null,
+        distFromCentroid: null,
+        inputMode: 'keyboard'
+      };
       state.entries[state.activeRegionId] = {
         regionId: state.activeRegionId,
+        x: pt.x,
+        y: pt.y,
+        distFromCentroid: pt.distFromCentroid,
+        inputMode: pt.inputMode,
         sensation: state.draft.sensation,
         intensity: Number(state.draft.intensity),
         duration: state.draft.duration
@@ -136,13 +196,13 @@
               <div class="b1-body-slot">
                 <div class="b1-slot-badge">${TC.Icons.MINI_FRONT_ICON} <span class="label-text">Depan</span></div>
                 <div class="body-svg-wrap">
-                  ${TC.Anatomy.renderBodySvg({ side: 'front', entries: state.entries, selectedRegionId: state.activeRegionId })}
+                  ${TC.Anatomy.renderBodySvg({ side: 'front', entries: state.entries, selectedRegionId: state.activeRegionId, pendingPoint: state.pendingPoint })}
                 </div>
               </div>
               <div class="b1-body-slot">
                 <div class="b1-slot-badge">${TC.Icons.MINI_BACK_ICON} <span class="label-text">Belakang</span></div>
                 <div class="body-svg-wrap">
-                  ${TC.Anatomy.renderBodySvg({ side: 'back', entries: state.entries, selectedRegionId: state.activeRegionId })}
+                  ${TC.Anatomy.renderBodySvg({ side: 'back', entries: state.entries, selectedRegionId: state.activeRegionId, pendingPoint: state.pendingPoint })}
                 </div>
               </div>
             </div>`
@@ -153,7 +213,7 @@
                 <span class="label-text">${state.viewMode === 'front' ? 'Depan' : 'Belakang'}</span>
               </div>
               <div class="body-svg-wrap">
-                ${TC.Anatomy.renderBodySvg({ side: state.viewMode, entries: state.entries, selectedRegionId: state.activeRegionId })}
+                ${TC.Anatomy.renderBodySvg({ side: state.viewMode, entries: state.entries, selectedRegionId: state.activeRegionId, pendingPoint: state.pendingPoint })}
               </div>
             </div>`;
 
@@ -435,6 +495,7 @@
         container.querySelectorAll('.b1-mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.viewMode = btn.getAttribute('data-view');
+            state.pendingPoint = null;
             tracker.log('switch_view', state.viewMode);
             render();
           });
@@ -443,7 +504,10 @@
         container.querySelectorAll('.body-region-hit').forEach((el) => {
           el.addEventListener('click', (ev) => {
             ev.stopPropagation();
-            selectRegion(el.getAttribute('data-region-id'));
+            const regionId = el.getAttribute('data-region-id');
+            const region = TC.Anatomy.ANATOMY_REGIONS[regionId];
+            const svg = el.closest ? el.closest('svg') : el.ownerSVGElement;
+            selectRegion(regionId, pointFromEvent(svg, ev, region));
           });
           el.addEventListener('keydown', (ev) => {
             if (ev.key === 'Enter' || ev.key === ' ') {
@@ -609,6 +673,7 @@
         container.querySelector('#b4-add-more').addEventListener('click', () => {
           tracker.log('add_more_region', null);
           state.activeRegionId = null;
+          state.pendingPoint = null;
           state.draft = createEmptyDraft();
           state.step = 'b1';
           render();

@@ -17,9 +17,9 @@ Prototipe dibangun menggunakan **HTML5, CSS3, dan Vanilla ES6+ JavaScript** deng
 | Urutan Muat | File | Tanggung Jawab |
 | :--- | :--- | :--- |
 | 1 | `icons.js` | Seluruh ikon SVG inline: 6 sensasi nyeri, generator wajah ekspresif 1–10 (`getPainFaceSvg`), 4 ikon durasi, siluet mini Depan/Belakang, ikon putar 180°, ikon tampilan ganda, dan ikon kontrol. |
-| 2 | `anatomy-svg.js` | Siluet anatomi realistis Depan & Belakang (`viewBox="0 0 320 680"`), `<clipPath>` tubuh utuh, *landmark* anatomis internal, 28 *path* zona hitbox regional, kamus metadata `ANATOMY_REGIONS`, serta fungsi `renderBodySvg(...)`. |
+| 2 | `anatomy-svg.js` | Siluet anatomi realistis Depan & Belakang (`viewBox="18 10 284 660"`), `<clipPath>` tubuh utuh, *landmark* anatomis internal, 37 *path* zona hitbox regional (kepala dipecah jadi sub-zona dengan `parentId`), kamus metadata `ANATOMY_REGIONS`, `resolveParentRegion(...)`, serta fungsi `renderBodySvg(...)`. |
 | 3 | `telemetry.js` | Kelas `TaskTracker` (pengatur waktu resolusi tinggi & pencatat event), kalkulator skor SUS (`calculateSUS`), dan `DatasetStore` (`localStorage` + ekspor CSV/JSON). |
-| 4 | `variant-b.js` | Komponen interaktif **TapClinic (Varian B)**: peta tubuh visual-pertama, *bottom sheet* input sensasi/intensitas/durasi, penanda sisi berlawanan, tampilan ganda opsional, dan layar ringkasan klinis. |
+| 4 | `variant-b.js` | Komponen interaktif **TapClinic (Varian B)**: peta tubuh visual-pertama, penangkapan koordinat tap presisi (`x`, `y`, `distFromCentroid`, `inputMode`) lewat `getScreenCTM()`, *bottom sheet* input sensasi/intensitas/durasi, penanda sisi berlawanan, tampilan ganda opsional, dan layar ringkasan klinis. |
 | 5 | `variant-a.js` | Komponen kontrol **Pembanding (Varian A)**: *wizard* formulir teks bertahap 5 langkah beserta pelacakan ketikan, *backspace*, galat validasi, dan langkah mundur. |
 | 6 | `experiment.js` | Orkestrator eksperimen *within-subjects*: intake demografis & literasi kesehatan → Skenario 1 → SUS 1 → Skenario 2 → SUS 2 + preferensi → ringkasan hasil & simpan ke `DatasetStore`. |
 | 7 | `app.js` | Pengendali utama: routing layar (`home`, `demo-b`, `demo-a`, `experiment`), pengelolaan modal data tersimpan, dan toggle global `Aa` (`body.show-labels`). |

@@ -311,7 +311,9 @@
           const sens = TC.Icons.getSensationById(e.sensation);
           const dur = TC.Icons.getDurationById(e.duration);
           const locName = reg ? reg.labelId : e.regionId;
-          return `${locName} (${sens.labelId}, ${e.intensity}/10, ${dur.labelId})`;
+          const hasPoint = Number.isFinite(e.x) && Number.isFinite(e.y);
+          const point = hasPoint ? `, x=${Math.round(e.x)}, y=${Math.round(e.y)}` : '';
+          return `${locName}${point} (${sens.labelId}, ${e.intensity}/10, ${dur.labelId})`;
         })
         .join('; ');
     }
@@ -324,6 +326,17 @@
       const susB = TC.Telemetry.calculateSUS(state.susAnswers.B);
       const hlMean = Math.round(((p.hl_1 + p.hl_2 + p.hl_3) / 3) * 100) / 100;
       const tapEntries = resB.entries || {};
+      const tapPoints = Object.values(tapEntries).map((e) => ({
+        regionId: e.regionId,
+        x: Number.isFinite(e.x) ? e.x : null,
+        y: Number.isFinite(e.y) ? e.y : null,
+        distFromCentroid: Number.isFinite(e.distFromCentroid) ? e.distFromCentroid : null,
+        inputMode: e.inputMode || 'pointer',
+        sensation: e.sensation,
+        intensity: e.intensity,
+        duration: e.duration
+      }));
+      const susItems = (arr) => (Array.isArray(arr) ? arr.map((v) => (v === null ? '' : String(v))).join(';') : '');
 
       return {
         participant_id: p.participant_id,
@@ -354,6 +367,9 @@
         va_skala_nyeri: String((resA.form && resA.form.intensity) || '').trim(),
         vb_ringkasan_tap: formatTapEntriesSummary(tapEntries),
         vb_region_ids: Object.keys(tapEntries).join(', '),
+        vb_points_json: tapPoints.length ? JSON.stringify(tapPoints) : '',
+        sus_a_items: susItems(state.susAnswers.A),
+        sus_b_items: susItems(state.susAnswers.B),
         completed_at: new Date().toISOString()
       };
     }

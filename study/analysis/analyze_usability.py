@@ -186,6 +186,34 @@ def fmt_p(p: float) -> str:
     return f"{p:.4f}"
 
 
+NUMERIC_COLS = ["time_a_sec", "time_b_sec", "errors_a", "errors_b", "sus_a", "sus_b"]
+
+
+def parse_number(raw: object, col: str, row_label: str) -> float:
+    """Parse angka dari ekspor Google Sheets yang bisa memakai koma desimal.
+
+    Contoh format yang harus diterima: '351,7', '351.7', '1.234,5', '1,234.5'.
+    """
+    text = str(raw if raw is not None else "").strip()
+    text = text.replace("\u00a0", "").replace(" ", "")
+    if not text:
+        raise ValueError(f"Kolom '{col}' kosong pada baris {row_label}.")
+    if "," in text and "." in text:
+        # Anggap pemisah terakhir sebagai desimal, sisanya pemisah ribuan.
+        if text.rfind(",") > text.rfind("."):
+            text = text.replace(".", "").replace(",", ".")
+        else:
+            text = text.replace(",", "")
+    elif "," in text:
+        text = text.replace(",", ".")
+    try:
+        return float(text)
+    except ValueError:
+        raise ValueError(
+            f"Kolom '{col}' pada baris {row_label} bukan angka: {raw!r}"
+        ) from None
+
+
 def load_rows(csv_path: Path) -> List[Dict[str, str]]:
     with csv_path.open("r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
@@ -194,7 +222,16 @@ def load_rows(csv_path: Path) -> List[Dict[str, str]]:
         missing = [c for c in REQUIRED_COLS if c not in reader.fieldnames]
         if missing:
             raise ValueError(f"Missing required columns: {', '.join(missing)}")
-        rows = [row for row in reader if row.get("participant_id", "").strip()]
+        rows = []
+        for line_no, row in enumerate(reader, start=2):
+            pid = (row.get("participant_id") or "").strip()
+            if not pid:
+                continue
+            label = f"{line_no} ({pid})"
+            for col in NUMERIC_COLS:
+                row[col] = parse_number(row.get(col), col, label)
+            row["participant_id"] = pid
+            rows.append(row)
     if not rows:
         raise ValueError("No participant rows found in CSV.")
     return rows

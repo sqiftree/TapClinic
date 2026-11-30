@@ -43,5 +43,5 @@ Dokumen ini merangkum butir-butir kunci yang telah diverifikasi dari ulasan arti
 ## 5. Jembatan ke Inovasi TapClinic
 
 Untuk menutup celah di atas, proyek **TapClinic** merancang antarmuka anamnesis pra-konsultasi yang:
-- Mengganti ketergantungan pada papan ketik dan teks medis dengan **peta tubuh anatomi utuh Depan & Belakang** (28 zona regional) serta **ikon sensasi, wajah nyeri dinamis 1–10, dan ikon durasi** tanpa penekanan kata/huruf.
+- Mengganti ketergantungan pada papan ketik dan teks medis dengan **peta tubuh anatomi utuh Depan & Belakang** (37 zona regional) serta **ikon sensasi, wajah nyeri dinamis 1–10, dan ikon durasi** tanpa penekanan kata/huruf.
 - Dievaluasi secara **komparatif *within-subjects*** melawan formulir teks bertahap (Varian A) dengan mengukur *Task Completion Time*, *Error Count*, dan skor SUS.

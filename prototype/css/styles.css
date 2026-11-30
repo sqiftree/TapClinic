@@ -1172,3 +1172,105 @@ table.data-table th {
     height: 32px;
   }
 }
+
+/* Tombol khusus desktop: mode bingkai ponsel */
+.only-desktop {
+  display: none !important;
+}
+
+@media (min-width: 900px) {
+  .only-desktop {
+    display: inline-flex !important;
+  }
+
+  /* Mode ponsel: prototipe dibingkai seperti layar HP supaya proporsi
+     sentuh dan tinggi layar sama dengan saat dipakai di klinik. */
+  body.phone-frame {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(1100px 540px at 50% -10%, #1b2635 0%, #0c121a 55%, #05070a 100%);
+    overflow: hidden;
+  }
+
+  body.phone-frame .app-shell {
+    position: relative;
+    width: 390px;
+    height: min(844px, calc(100dvh - 48px));
+    min-height: 0;
+    flex: 0 0 auto;
+    border: 10px solid #0d1014;
+    border-radius: 44px;
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow:
+      0 0 0 1px #2c313a inset,
+      0 34px 70px -22px rgba(0, 0, 0, 0.85),
+      0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  body.phone-frame .app-shell::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 112px;
+    height: 26px;
+    border-radius: 16px;
+    background: #0d1014;
+    z-index: 70;
+    pointer-events: none;
+  }
+
+  body.phone-frame .app-shell::after {
+    content: "";
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 118px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, 0.32);
+    z-index: 70;
+    pointer-events: none;
+  }
+
+  /* Topbar turun supaya tidak tertutup notch. */
+  body.phone-frame .topbar {
+    padding-top: 44px;
+  }
+
+  body.phone-frame .app-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 22px;
+  }
+
+  body.phone-frame .app-main::-webkit-scrollbar {
+    width: 0;
+  }
+
+  /* Panel data ikut terkurung di dalam layar ponsel, bukan seluruh jendela. */
+  body.phone-frame .modal-backdrop {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 390px;
+    height: min(844px, calc(100dvh - 48px));
+    border-radius: 44px;
+    overflow: hidden;
+  }
+
+  /* Peta tubuh tidak boleh melampaui tinggi layar ponsel. */
+  body.phone-frame .body-svg {
+    max-height: 44dvh;
+  }
+}

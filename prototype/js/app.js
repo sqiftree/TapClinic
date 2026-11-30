@@ -4,6 +4,7 @@
   const TC = (global.TapClinic = global.TapClinic || {});
 
   const RESEARCHER_KEY = 'tapclinic_researcher_unlocked_v1';
+  const PHONE_FRAME_KEY = 'tapclinic_phone_frame_v1';
   const PIN_SHA256 = 'f250606cbf93fcb624edc81ec931918306e06e706e4903d2f031a4ad0144ddaf';
   const PIN_FNV1A = 'bee19d02';
 
@@ -62,11 +63,51 @@
     const mainEl = document.getElementById('app-main');
     const btnHome = document.getElementById('btn-home');
     const btnLabels = document.getElementById('btn-toggle-labels');
+    const btnPhone = document.getElementById('btn-toggle-phone');
     const btnOpenData = document.getElementById('btn-open-data');
     const badgeCount = document.getElementById('dataset-count-badge');
     const dataModal = document.getElementById('data-modal');
     const btnCloseData = document.getElementById('btn-close-data');
     const dataModalBody = document.getElementById('data-modal-body');
+
+    // Mode ponsel: di layar lebar prototipe dibingkai seperti HP supaya
+    // proporsi sentuh dan tinggi layar sama dengan pemakaian asli.
+    const phoneQuery = global.matchMedia ? global.matchMedia('(min-width: 900px)') : null;
+
+    function readPhonePref() {
+      try {
+        return global.localStorage.getItem(PHONE_FRAME_KEY);
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function applyPhoneFrame(on) {
+      document.body.classList.toggle('phone-frame', !!on);
+      if (btnPhone) btnPhone.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    (function initPhoneFrame() {
+      if (!btnPhone) return;
+      const savedPref = readPhonePref();
+      applyPhoneFrame(savedPref === null ? !!(phoneQuery && phoneQuery.matches) : savedPref === '1');
+
+      btnPhone.addEventListener('click', () => {
+        const next = !document.body.classList.contains('phone-frame');
+        applyPhoneFrame(next);
+        try {
+          global.localStorage.setItem(PHONE_FRAME_KEY, next ? '1' : '0');
+        } catch (_e) {
+          // ignore
+        }
+      });
+
+      if (phoneQuery && phoneQuery.addEventListener) {
+        phoneQuery.addEventListener('change', (ev) => {
+          if (readPhonePref() === null) applyPhoneFrame(ev.matches);
+        });
+      }
+    })();
 
     function updateBadge() {
       const count = TC.Telemetry.DatasetStore.getAll().length;
@@ -88,7 +129,7 @@
             <div>
               <div class="hub-card-icon">${TC.Icons.MINI_FRONT_ICON}</div>
               <h2>TapClinic (Varian B)</h2>
-              <p>Anatomi tubuh utuh Depan &amp; Belakang, 28 zona sentuh regional, 6 ikon sensasi, <em>slider</em> wajah nyeri 1–10, dan durasi visual tanpa papan ketik.</p>
+              <p>Anatomi tubuh utuh Depan &amp; Belakang, 37 zona sentuh regional, 6 ikon sensasi, <em>slider</em> wajah nyeri 1–10, dan durasi visual tanpa papan ketik.</p>
             </div>
             <button type="button" id="go-demo-b" class="btn btn-primary">Buka Demo TapClinic →</button>
           </article>

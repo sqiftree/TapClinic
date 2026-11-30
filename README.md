@@ -26,7 +26,7 @@ Studi Albrink dkk. (2024) juga tidak memiliki kelompok pembanding (*baseline*/ve
 | :--- | :--- | :--- |
 | **Paradigma Interaksi** | *Wizard* teks 5 langkah (1 pertanyaan per layar) | Peta tubuh anatomi realistis (*tap-to-select* + *bottom sheet* visual) |
 | **Ketergantungan Teks / Bahasa** | Tinggi — pasien harus membaca instruksi & mengetik keluhan | Minimal — mode standar (*Visual-First*) tanpa menekankan huruf/kata |
-| **Input Utama** | Papan ketik (*free-text* lokasi, sensasi, durasi, keluhan tambahan) | Sentuhan area tubuh (28 zona), 6 ikon sensasi animasi, *slider* wajah nyeri 1–10, 4 ikon durasi |
+| **Input Utama** | Papan ketik (*free-text* lokasi, sensasi, durasi, keluhan tambahan) | Sentuhan area tubuh (37 zona), 6 ikon sensasi animasi, *slider* wajah nyeri 1–10, 4 ikon durasi |
 | **Tampilan Tubuh** | Tidak ada | Anatomi tubuh utuh **Depan (Anterior)** & **Belakang (Posterior)** dengan penanda anatomis jelas |
 | **Aksesibilitas Tambahan** | — | Tombol `Aa` opsional (default **OFF**) untuk menampilkan label singkat 1 kata bila dibutuhkan |
 | **Ringkasan Klinis** | Rekap teks mentah | Peta visual nyeri + kartu ringkasan klinis terstruktur untuk tenaga medis |
@@ -50,7 +50,7 @@ TapClinic-IMKProject/
 │   ├── README.md                  # Panduan serah-terima aset & tautan Figma
 │   └── figma-assets/              # Tempat ekspor SVG/PNG referensi Figma
 ├── docs/
-│   ├── anatomy-hitbox-spec.md     # Spesifikasi 28 zona anatomi & konvensi kiri/kanan
+│   ├── anatomy-hitbox-spec.md     # Spesifikasi 37 zona anatomi & konvensi kiri/kanan
 │   ├── architecture.md            # Arsitektur modul JS, state machine & skema CSV
 │   └── design-rationale.md        # Pemetaan temuan Albrink dkk. (2024) → desain TapClinic
 ├── paper/
@@ -63,7 +63,7 @@ TapClinic-IMKProject/
 │   │   └── styles.css             # Sistem desain klinis-tenang & responsif mobile/tablet
 │   └── js/
 │       ├── icons.js               # Ikon SVG sensasi, wajah nyeri dinamis, durasi & siluet
-│       ├── anatomy-svg.js         # SVG anatomi Depan & Belakang + 28 zona hitbox & metadata
+│       ├── anatomy-svg.js         # SVG anatomi Depan & Belakang + 37 zona hitbox & metadata
 │       ├── telemetry.js           # Pelacak waktu, error, perhitungan SUS & ekspor CSV/JSON
 │       ├── variant-b.js           # Antarmuka TapClinic (Varian B — Visual Body Map)
 │       ├── variant-a.js           # Antarmuka Pembanding (Varian A — Formulir Teks)
@@ -96,6 +96,8 @@ Lalu buka browser dan akses:
 - `http://localhost:8000/prototype/`
 
 *(Alternatif: file `prototype/index.html` juga dapat dibuka langsung melalui protokol `file://` karena tidak memakai ES Module CORS-restricted.)*
+
+Di layar lebar (≥900 px) prototipe otomatis tampil di dalam bingkai ponsel 390 × 844 px, supaya proporsi sentuh dan tinggi layar sama dengan pemakaian di klinik. Tombol ikon ponsel di *topbar* mematikan bingkai itu untuk tampilan penuh, dan pilihan terakhir disimpan di `localStorage`.
 
 ---
 

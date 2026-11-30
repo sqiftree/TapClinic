@@ -25,3 +25,6 @@ study/data/*.json
 *.log
 tmp/
 .tmp/
+
+# Data partisipan asli (lokal saja)
+study/data/real_*.csv

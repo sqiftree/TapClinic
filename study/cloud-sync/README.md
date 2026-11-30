@@ -2,7 +2,7 @@
 
 Agar semua hasil pengujian partisipan dari berbagai HP otomatis masuk ke **1 Google Spreadsheet privat milik 3 orang tim peneliti** dalam 2 tab terpisah:
 - **`Dataset_Paper`** — Tab khusus berisi angka/variabel kuantitatif yang siap diunduh sebagai `.csv` untuk dihitung di Python (`study/analysis/analyze_usability.py`).
-- **`Detail_Respon_Pasien`** — Tab terpisah berisi catatan kualitatif: teks yang diketik responden pada Varian A (`va_lokasi_ketik`, `va_gejala_ketik`, `va_skala_nyeri`), lokasi tubuh/sensasi/skala/durasi yang di-*tap* pada Varian B (`vb_ringkasan_tap`), preferensi, dan `feedback`.
+- **`Detail_Respon_Pasien`** — Tab terpisah berisi catatan kualitatif: teks yang diketik responden pada Varian A (`va_lokasi_ketik`, `va_gejala_ketik`, `va_skala_nyeri`), lokasi tubuh/sensasi/skala/durasi yang di-*tap* pada Varian B (`vb_ringkasan_tap`, `vb_region_ids`), koordinat titik tap presisi (`vb_points_json`), preferensi, dan `feedback`. Tab `Dataset_Paper` juga menyimpan jawaban mentah SUS (`sus_a_items`, `sus_b_items`) supaya skor bisa diaudit ulang.
 
 ---
 

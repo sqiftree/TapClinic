@@ -75,7 +75,8 @@ TapClinic-IMKProject/
     ├── scenarios.md               # Skenario klinis fiktif X & Y + rubrik akurasi
     ├── sus-instrument-id.md       # Kuesioner SUS 10 butir (Indonesia) & literasi kesehatan
     ├── data/
-    │   └── sample_pilot_data.csv  # Data pilot sintetis (PILOT01–PILOT10) untuk uji skrip
+    │   ├── sample_pilot_data.csv  # Data pilot sintetis (PILOT01–PILOT10) untuk uji skrip
+    │   └── dataset-dictionary.md  # Kamus kolom dataset: sumber, rumus, dan jebakan
     └── analysis/
         └── analyze_usability.py   # Skrip statistik Python stdlib (t-test, Cohen's d, Wilcoxon)
 ```

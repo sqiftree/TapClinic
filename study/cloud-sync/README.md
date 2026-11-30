@@ -19,6 +19,13 @@ Agar semua hasil pengujian partisipan dari berbagai HP otomatis masuk ke **1 Goo
 2. Klik **Deploy → Manage deployments** → klik ikon pensil (**Edit**) → pada *Version* pilih **New version** → klik **Deploy**.
 3. URL `/exec` lama tetap berlaku tanpa perlu mengubah kode web lagi.
 
+## Kalau Kolom Masih 24 Setelah Mengganti Kode
+Header hanya ditulis ulang saat ada POST yang masuk ke kode baru, jadi urutannya: tempel kode, **Save**, **New version**, baru kirim satu data. Kalau setelah itu masih 24 kolom, berarti yang berjalan masih kode lama. Periksa berurutan:
+1. Di editor, `Ctrl + F` cari `vb_points_json`. Kalau tidak ketemu, file yang terbuka bukan versi terbaru.
+2. Pastikan hanya ada **satu** file berisi `function doPost(e)`. Kalau ada file lain dengan `doPost` lama, hapus, karena Apps Script bisa memakai salah satunya.
+3. Buka **Deploy → Manage deployments** dan cocokkan ID deployment dengan URL di `prototype/js/telemetry.js`. Kalau ID-nya beda, kamu sedang mengedit project Apps Script yang lain.
+4. Pastikan langkah **Edit → New version → Deploy** benar-benar dilakukan. Menekan **Save** saja tidak mengubah kode yang dilayani `/exec`.
+
 ## Mengolah Data untuk Makalah
 Buka tab **`Dataset_Paper`** → **File → Download → Comma Separated Values (.csv)** → jalankan:
 ```bash

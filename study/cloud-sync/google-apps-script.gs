@@ -49,9 +49,11 @@ const DETAIL_COLUMNS = [
   'scenario_b',
   'vb_ringkasan_tap',
   'vb_region_ids',
-  'vb_points_json',
   'preference',
-  'feedback'
+  'feedback',
+  // Ditambahkan belakangan, jadi diletakkan di akhir supaya baris lama
+  // yang sudah tersimpan tidak bergeser kolomnya.
+  'vb_points_json'
 ];
 
 function getOrInitSheet(ss, name, headers, preferFirstSheet) {
@@ -69,14 +71,16 @@ function getOrInitSheet(ss, name, headers, preferFirstSheet) {
   }
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(headers);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-  } else if (sheet.getLastColumn() < headers.length) {
-    // Pastikan kolom baru (mis. feedback) ditambahkan di header jika sheet lama sudah terisi
-    for (let i = sheet.getLastColumn() + 1; i <= headers.length; i += 1) {
-      sheet.getRange(1, i).setValue(headers[i - 1]).setFontWeight('bold');
-    }
+  } else {
+    // Tulis ulang seluruh baris header, bukan hanya menambah di ujung.
+    // Kalau hanya menambah di ujung, header lama bisa tidak sinkron dengan
+    // urutan kolom yang baru dan nilai baris berikutnya masuk ke kolom salah.
+    const width = Math.max(sheet.getLastColumn(), headers.length);
+    const headerRow = headers.concat(new Array(width - headers.length).fill(''));
+    sheet.getRange(1, 1, 1, width).setValues([headerRow]);
   }
+  sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+  sheet.setFrozenRows(1);
   return sheet;
 }
 

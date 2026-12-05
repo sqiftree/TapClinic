@@ -1,144 +1,133 @@
-# TapClinic — *Tap-Where-It-Hurts*
+# TapClinic: Tap-Where-It-Hurts
 
-**Antarmuka Peta Tubuh Interaktif Bebas Papan Ketik untuk Anamnesis Pra-Konsultasi di Klinik Kampus**
+**Anamnesis pra-konsultasi tanpa papan ketik, lewat peta tubuh yang bisa disentuh.**
 
-> **Live Demo (GitHub Pages)**: https://sqiftree.github.io/TapClinic/  
-> *(Bila mengaktifkan dari pengaturan repositori GitHub: buka **Settings → Pages → Source: GitHub Actions**, atau **Deploy from a branch: `main` / `/ (root)`** — keduanya sudah didukung otomatis oleh [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) dan [`index.html`](index.html).)*
+[![Live demo](https://img.shields.io/badge/demo-sqiftree.github.io%2FTapClinic-1d6ff2?style=flat-square)](https://sqiftree.github.io/TapClinic/) ![Tanpa build tool](https://img.shields.io/badge/HTML%2FCSS%2FJS-tanpa%20build-2f855a?style=flat-square) [![MIT license](https://img.shields.io/badge/license-MIT-2f855a?style=flat-square)](LICENSE)
 
-Repositori riset Interaksi Manusia dan Komputer (IMK / HCI) dari Program Studi Informatika, Fakultas Teknologi Informasi dan Sains Data, **Universitas Sebelas Maret (2026)**. Proyek ini mengembangkan sekaligus mengevaluasi **TapClinic**, prototipe anamnesis pra-konsultasi visual berbasis anatomi tubuh utuh (*Front/Anterior* & *Back/Posterior*) tanpa penekanan pada teks maupun papan ketik.
+TapClinic adalah prototipe riset Interaksi Manusia dan Komputer (IMK/HCI) dari Informatika, Universitas Sebelas Maret (2026). Pasien menunjuk bagian tubuh yang sakit pada peta anatomi depan dan belakang, memilih sensasi lewat ikon, mengatur intensitas dengan slider wajah, lalu menentukan durasi. Hasilnya berupa kartu ringkasan yang langsung terbaca dokter, tanpa satu pun kolom teks yang wajib diketik.
 
----
+Proyek ini juga membawa prototipe itu ke uji kebergunaan: satu kelompok mengerjakan skenario yang sama dengan formulir teks bertahap (Varian A) dan dengan TapClinic (Varian B), lalu kedua hasilnya dibandingkan.
 
-## 1. Latar Belakang & Dasar Literatur
+[Demo langsung](https://sqiftree.github.io/TapClinic/) · [Alur tiga langkah](#alur-pasien-tiga-ketukan) · [Protokol eksperimen](study/protocol.md) · [Arsitektur](docs/architecture.md) · [Draf makalah](paper/draft-paper.md)
 
-Proyek ini berakar dari telaah kritis terhadap studi potong lintang oleh **Albrink dkk. (2024)** (*JMIR Human Factors*, Vol. 11, e47755) yang mengevaluasi aplikasi anamnesis proyek DASI berbasis tablet di ruang tunggu praktik dokter umum di Jerman (*N* = 406 direkrut; *N* = 397 dianalisis). Meskipun skor rata-rata *System Usability Scale* (SUS) tergolong baik (77,8 pada abstrak/hasil; 77,9 pada pembahasan; 54,4% memberi skor ≥ 80), analisis regresi linier berganda mengungkap hambatan signifikan pada kelompok pengguna heterogen:
-- **Usia lebih tinggi** berasosiasi dengan penurunan skor SUS ($\beta = -0{,}17$/tahun; 95% CI $-0{,}27$ s.d. $-0{,}07$; $p = 0{,}001$).
-- **Literasi kesehatan lebih rendah** berkorelasi dengan skor SUS lebih rendah ($\beta = 1{,}48$; 95% CI $0{,}45$–$2{,}51$; $p = 0{,}01$).
-- **Penutur non-asli bahasa aplikasi** memperoleh skor lebih rendah ($\beta = -5{,}39$; 95% CI $-9{,}61$ s.d. $-1{,}17$; $p = 0{,}01$).
+![Beranda TapClinic](docs/screenshots/01-beranda.png)
 
-Studi Albrink dkk. (2024) juga tidak memiliki kelompok pembanding (*baseline*/versi desain alternatif) maupun pengukuran waktu pengerjaan tugas (*task completion time*). **TapClinic** hadir untuk menutup celah tersebut dengan merancang antarmuka visual-pertama (*zero-typing*) dan mengujinya secara eksperimental *within-subjects* melawan formulir teks bertahap.
+## Kenapa formulir teks jadi masalah
 
----
+Albrink dkk. (2024) menguji aplikasi anamnesis tablet di ruang tunggu praktik dokter umum Jerman (*N* = 397). Skor SUS rata-ratanya baik, 77,8, tetapi regresi linier menunjukkan penurunan yang konsisten pada tiga kelompok: usia lebih tinggi (β = -0,17 per tahun; p = 0,001), literasi kesehatan lebih rendah (β = 1,48; p = 0,01), dan penutur non-asli bahasa aplikasi (β = -5,39; p = 0,01).
 
-## 2. Perbandingan Varian A vs. Varian B
+Dua hal tidak diukur dalam studi itu: tidak ada kelompok pembanding, dan tidak ada waktu penyelesaian tugas. TapClinic dirancang untuk menutup keduanya, dengan antarmuka visual-pertama yang diuji *within-subjects* melawan formulir teks bertahap.
 
-| Aspek Desain | Varian A — Formulir Teks Bertahap (*Baseline*) | Varian B — TapClinic (*Interactive Body Map*) |
-| :--- | :--- | :--- |
-| **Paradigma Interaksi** | *Wizard* teks 5 langkah (1 pertanyaan per layar) | Peta tubuh anatomi realistis (*tap-to-select* + *bottom sheet* visual) |
-| **Ketergantungan Teks / Bahasa** | Tinggi — pasien harus membaca instruksi & mengetik keluhan | Minimal — mode standar (*Visual-First*) tanpa menekankan huruf/kata |
-| **Input Utama** | Papan ketik (*free-text* lokasi, sensasi, durasi, keluhan tambahan) | Sentuhan area tubuh (37 zona), 6 ikon sensasi animasi, *slider* wajah nyeri 1–10, 4 ikon durasi |
-| **Tampilan Tubuh** | Tidak ada | Anatomi tubuh utuh **Depan (Anterior)** & **Belakang (Posterior)** dengan penanda anatomis jelas |
-| **Aksesibilitas Tambahan** | — | Tombol `Aa` opsional (default **OFF**) untuk menampilkan label singkat 1 kata bila dibutuhkan |
-| **Ringkasan Klinis** | Rekap teks mentah | Peta visual nyeri + kartu ringkasan klinis terstruktur untuk tenaga medis |
+## Alur pasien: tiga ketukan
 
-### Sorotan Desain Anatomi TapClinic
-1. **Anatomi Realistis Utuh (Depan & Belakang)**: Siluet proporsional 8-kepala berbasis kurva Bézier organik dengan *landmark* permukaan yang langsung membedakan sisi depan (kontur wajah halus, klavikula, tulang dada, pusar, tempurung lutut, jari kaki) dan belakang (kontur belakang kepala, tengkuk C7, tulang belikat/skapula, alur tulang belakang, kontur gluteal, lipatan belakang lutut, betis, tumit) **tanpa bergantung pada teks**.
-2. **28 Zona Hitbox Ergonomis (14 Depan + 14 Belakang)**: Zona regional besar dan mudah disentuh (≥44px target efektif) yang dipotong presisi mengikuti siluet tubuh melalui SVG `<clipPath>`.
-3. **Antarmuka Bebas Papan Ketik**: Pemilihan lokasi, jenis sensasi nyeri, intensitas (1–10 dengan wajah ekspresif dinamis ala Wong-Baker), serta onset durasi sepenuhnya berbasis ikon visual.
+1. **Lokasi.** Peta anatomi utuh depan dan belakang dengan 37 zona aktif (22 depan, 15 belakang). Kepala dipecah menjadi sub-zona (dahi, mata, telinga, hidung, pipi, mulut dan dagu) supaya tap di mata tidak tercatat sebagai satu blok kepala. Pin nyeri jatuh di titik sentuh sebenarnya, bukan di pusat zona, dan sorotan warna dipotong `clipPath` agar tidak keluar garis tubuh.
+2. **Sensasi.** Enam ikon beranimasi: berdenyut, panas/terbakar, perih/menusuk, pegal/tegang, kesemutan/kebas, mual/pusing. Tidak ada kata yang perlu dibaca untuk memilih.
+3. **Keparahan dan durasi.** Slider 1 sampai 10 dengan wajah ekspresif ala Wong-Baker, ditambah empat pilihan durasi berbasis ikon. Keduanya wajib, jadi ringkasan tidak pernah kosong.
 
----
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/screenshots/02-peta-tubuh.png" alt="Peta tubuh depan dan belakang dengan 37 zona sentuh"></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/03-sensasi.png" alt="Enam pilihan sensasi nyeri berupa ikon"></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/04-skala-nyeri.png" alt="Slider intensitas nyeri 1 sampai 10 dengan wajah dinamis"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Ketuk zona di peta depan atau belakang</sub></td>
+    <td align="center"><sub>Pilih sensasi dari ikon, bukan dari daftar kata</sub></td>
+    <td align="center"><sub>Intensitas 1-10 dan durasi wajib diisi</sub></td>
+  </tr>
+</table>
 
-## 3. Struktur Repositori
+Tombol `Aa` di kanan atas bersifat opsional dan default mati. Saat dinyalakan, label satu kata muncul di tiap zona untuk pengguna yang butuh bantuan membaca. Mode standarnya tetap visual murni.
 
-```text
-TapClinic-IMKProject/
-├── .gitignore
-├── LICENSE
-├── CONTRIBUTING.md
-├── README.md
-├── design/
-│   ├── README.md                  # Panduan serah-terima aset & tautan Figma
-│   └── figma-assets/              # Tempat ekspor SVG/PNG referensi Figma
-├── docs/
-│   ├── anatomy-hitbox-spec.md     # Spesifikasi 37 zona anatomi & konvensi kiri/kanan
-│   ├── architecture.md            # Arsitektur modul JS, state machine & skema CSV
-│   └── design-rationale.md        # Pemetaan temuan Albrink dkk. (2024) → desain TapClinic
-├── paper/
-│   ├── README.md                  # Panduan penulisan & pengisian hasil riset
-│   ├── draft-paper.md             # Templat makalah ilmiah IMK lengkap (Bahasa Indonesia)
-│   └── literature-review-summary.md # Sintesis terverifikasi Albrink dkk. (2024)
-├── prototype/
-│   ├── index.html                 # Shell aplikasi web standalone (tanpa build/Node)
-│   ├── css/
-│   │   └── styles.css             # Sistem desain klinis-tenang & responsif mobile/tablet
-│   └── js/
-│       ├── icons.js               # Ikon SVG sensasi, wajah nyeri dinamis, durasi & siluet
-│       ├── anatomy-svg.js         # SVG anatomi Depan & Belakang + 37 zona hitbox & metadata
-│       ├── telemetry.js           # Pelacak waktu, error, perhitungan SUS & ekspor CSV/JSON
-│       ├── variant-b.js           # Antarmuka TapClinic (Varian B — Visual Body Map)
-│       ├── variant-a.js           # Antarmuka Pembanding (Varian A — Formulir Teks)
-│       ├── experiment.js          # Mesin eksperimen within-subjects (AB/BA + SUS + intake)
-│       └── app.js                 # Router tampilan, modal data tersimpan & toggle label Aa
-└── study/
-    ├── protocol.md                # Protokol eksperimen within-subjects counterbalanced
-    ├── informed-consent.md        # Lembar persetujuan etik partisipan (Bahasa Indonesia)
-    ├── scenarios.md               # Skenario klinis fiktif X & Y + rubrik akurasi
-    ├── sus-instrument-id.md       # Kuesioner SUS 10 butir (Indonesia) & literasi kesehatan
-    ├── data/
-    │   ├── sample_pilot_data.csv  # Data pilot sintetis (PILOT01–PILOT10) untuk uji skrip
-    │   └── dataset-dictionary.md  # Kamus kolom dataset: sumber, rumus, dan jebakan
-    └── analysis/
-        └── analyze_usability.py   # Skrip statistik Python stdlib (t-test, Cohen's d, Wilcoxon)
-```
+## Yang dilihat dokter
 
----
+Setelah pasien menekan **Kirim ke Ruang Dokter**, layar menerima satu baris antrean EMR: peta tubuh dengan penanda area nyeri beserta skornya, ringkasan cepat tiga detik (lokasi, karakter, durasi, intensitas), dan catatan telemetri sesi. Dokter tidak perlu membuka rekam medis terpisah atau menebak dari kalimat bebas.
 
-## 4. Menjalankan Prototipe Secara Lokal
+<table>
+  <tr>
+    <td width="40%" valign="top"><img src="docs/screenshots/05-ringkasan.png" alt="Kartu ringkasan keluhan pasien"></td>
+    <td width="52%" valign="top"><img src="docs/screenshots/06-emr-dokter.png" alt="Layar antrean EMR untuk dokter dengan peta tubuh dan ringkasan"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Ringkasan yang diperiksa pasien sebelum dikirim</sub></td>
+    <td align="center"><sub>Antrean pra-konsultasi di layar klinik</sub></td>
+  </tr>
+</table>
 
-Prototipe dibangun dengan HTML/CSS/JavaScript murni tanpa ketergantungan *build tool* (`node`/`npm` tidak diperlukan), sehingga berjalan langsung di ponsel, tablet, laptop, maupun GitHub Pages.
+## Pembanding: formulir teks tiga langkah
 
-```bash
-# Dari root direktori repositori:
-python3 -m http.server 8000
-```
+Varian A memakai pertanyaan satu per layar dengan kolom teks bebas. Pasien harus mengetik lokasi, sensasi, dan durasinya sendiri. Versi inilah yang dipakai sebagai baseline di eksperimen, bukan sebagai desain yang direkomendasikan.
 
-Lalu buka browser dan akses:
-- `http://localhost:8000/prototype/`
+<img src="docs/screenshots/07-varian-a.png" width="280" alt="Formulir teks Varian A">
 
-*(Alternatif: file `prototype/index.html` juga dapat dibuka langsung melalui protokol `file://` karena tidak memakai ES Module CORS-restricted.)*
+## Data pilot sintetis
 
-Di layar lebar (≥900 px) prototipe otomatis tampil di dalam bingkai ponsel 390 × 844 px, supaya proporsi sentuh dan tinggi layar sama dengan pemakaian di klinik. Tombol ikon ponsel di *topbar* mematikan bingkai itu untuk tampilan penuh, dan pilihan terakhir disimpan di `localStorage`.
+Repositori ini menyertakan `study/data/sample_pilot_data.csv` (PILOT01 sampai PILOT10) supaya skrip analisis bisa dijalankan tanpa menunggu data lapangan. Angka berikut keluar dari file itu, jadi bukan hasil studi sungguhan:
 
----
+| Metrik | Varian A (teks) | Varian B (TapClinic) |
+| :--- | ---: | ---: |
+| Waktu pengisian (detik) | 66,55 ± 10,81 | **27,37 ± 3,47** |
+| Error tugas | 2,90 ± 1,37 | **0,40 ± 0,52** |
+| Skor SUS (0-100) | 62,50 ± 7,45 | **84,00 ± 3,76** |
 
-## 5. Menjalankan Eksperimen HCI & Analisis Data
+Uji berpasangan pada data yang sama memberi *t*(9) = -16,68 untuk waktu dan 11,49 untuk SUS, keduanya p < 0,001. Perlakukan sebagai uji coba pipeline, bukan klaim kebergunaan.
 
-1. Buka **Mode Eksperimen HCI (A/B + SUS)** pada halaman utama prototipe.
-2. Masukkan ID partisipan anonim (otomatis `P01`, `P02`, ...), data demografis singkat, dan skala literasi kesehatan 3-butir. Urutan kondisi (`AB` atau `BA`) diseimbangkan (*counterbalanced*) otomatis.
-3. Partisipan mengerjakan **Skenario X** pada varian pertama → mengisi kuesioner **SUS 10-butir** → mengerjakan **Skenario Y** pada varian kedua → mengisi **SUS 10-butir** + preferensi.
-4. Klik **Simpan ke Dataset** lalu buka panel **Data Tersimpan** untuk mengunduh file `.csv`.
-5. Jalankan skrip analisis Python (hanya membutuhkan Python 3 standar, tanpa `scipy`/`pandas`):
-
-```bash
+```sh
 python3 study/analysis/analyze_usability.py study/data/sample_pilot_data.csv
 ```
 
-Untuk menyimpan tabel Markdown langsung ke file:
+## Menjalankan prototipe
 
-```bash
-python3 study/analysis/analyze_usability.py study/data/sample_pilot_data.csv --markdown-out study/data/results_summary.md
+Tidak ada `node`, `npm`, atau langkah build. Cukup server statis dari root repositori:
+
+```sh
+python3 -m http.server 8000
 ```
 
----
+Buka `http://localhost:8000/prototype/`, atau langsung https://sqiftree.github.io/TapClinic/ yang dideploy otomatis dari branch `main` lewat GitHub Pages.
 
-## 6. Menyesuaikan Prototipe dengan Desain Figma
+Di layar desktop, prototipe tampil di dalam bingkai ponsel. Tombol di kanan atas bisa melepas bingkai itu kalau ingin melihat layout penuh; pilihan terakhir tersimpan di `localStorage`.
 
-Bila tim sudah memiliki rancangan Figma:
-1. Letakkan ekspor gambar/SVG atau tautan Figma di folder [`design/`](design/README.md) dan [`design/figma-assets/`](design/figma-assets/).
-2. Ikuti panduan penyesuaian di [`docs/anatomy-hitbox-spec.md`](docs/anatomy-hitbox-spec.md) agar seluruh 28 ID zona anatomi dan telemetri eksperimen tetap kompatibel.
+## Menjalankan eksperimen
 
----
+1. Buka **Mode Eksperimen HCI (A/B + SUS)** di beranda prototipe.
+2. Isi ID partisipan anonim (`P01`, `P02`, ...), data demografis singkat, dan skala literasi kesehatan tiga butir. Urutan kondisi (AB atau BA) diseimbangkan otomatis.
+3. Partisipan mengerjakan Skenario X di varian pertama, mengisi SUS 10 butir, lalu Skenario Y di varian kedua, mengisi SUS dan preferensi.
+4. Klik **Simpan ke Dataset**, lalu unduh CSV dari panel **Data Tersimpan**.
 
-## 7. Tim Peneliti
+Instrumen lengkapnya ada di [`study/sus-instrument-id.md`](study/sus-instrument-id.md), skenario dan rubrik akurasi di [`study/scenarios.md`](study/scenarios.md), lembar persetujuan di [`study/informed-consent.md`](study/informed-consent.md).
+
+## Struktur repositori
+
+```text
+TapClinic-IMKProject/
+├── prototype/          # Aplikasi HTML/CSS/JS standalone
+│   ├── index.html
+│   ├── css/styles.css
+│   └── js/             # icons, anatomy-svg, variant-a/b, telemetry, experiment, app
+├── design/             # Aset dan tautan Figma
+├── docs/               # Rasional desain, spesifikasi hitbox, arsitektur
+├── paper/              # Draf makalah dan ringkasan literatur
+├── study/              # Protokol, instrumen, data pilot, skrip analisis
+└── docs/screenshots/   # Tangkapan layar yang dipakai README ini
+```
+
+## Dokumentasi
+
+- [Rasional desain](docs/design-rationale.md): temuan Albrink dkk. (2024) yang dipetakan ke keputusan desain.
+- [Spesifikasi zona dan hitbox](docs/anatomy-hitbox-spec.md): ID zona, konvensi kiri/kanan pasien, dan aturan hitbox.
+- [Arsitektur](docs/architecture.md): modul JavaScript, state machine, dan skema CSV.
+- [Protokol studi](study/protocol.md): desain *within-subjects* dengan urutan diseimbangkan.
+- [Draf makalah](paper/draft-paper.md): templat penulisan dalam Bahasa Indonesia.
+
+## Tim peneliti
 
 | Nama | NIM | Program Studi |
 | :--- | :--- | :--- |
-| **Yashif Victoriawan** | `L0124124` | Informatika — Universitas Sebelas Maret |
-| **Rafy Dhia Najmi Ilham** | `L0124140` | Informatika — Universitas Sebelas Maret |
-| **Odyssey Wibi Pradana** | `L0124153` | Informatika — Universitas Sebelas Maret |
+| **Yashif Victoriawan** | `L0124124` | Informatika, Universitas Sebelas Maret |
+| **Rafy Dhia Najmi Ilham** | `L0124140` | Informatika, Universitas Sebelas Maret |
+| **Odyssey Wibi Pradana** | `L0124153` | Informatika, Universitas Sebelas Maret |
 
----
+## Referensi
 
-## 8. Referensi Utama
-
-Albrink, K., Schröder, D., Joos, C., Müller, F., & Noack, E. M. (2024). Usability of an app for medical history taking in general practice from the patients’ perspective: Cross-sectional study. *JMIR Human Factors*, 11, Article e47755. https://doi.org/10.2196/47755
+Albrink, K., Schröder, D., Joos, C., Müller, F., & Noack, E. M. (2024). Usability of an app for medical history taking in general practice from the patients' perspective: Cross-sectional study. *JMIR Human Factors*, 11, Article e47755. https://doi.org/10.2196/47755

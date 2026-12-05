@@ -32,7 +32,7 @@ Dua hal tidak diukur dalam studi itu: tidak ada kelompok pembanding, dan tidak a
   </tr>
   <tr>
     <td align="center"><sub>Ketuk zona di peta depan atau belakang</sub></td>
-    <td align="center"><sub>Pilih sensasi dari ikon, bukan dari daftar kata</sub></td>
+    <td align="center"><sub>Pilih sensasi lewat ikon</sub></td>
     <td align="center"><sub>Intensitas 1-10 dan durasi wajib diisi</sub></td>
   </tr>
 </table>

@@ -26,7 +26,7 @@ Dua hal tidak diukur dalam studi itu: tidak ada kelompok pembanding, dan tidak a
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src="docs/screenshots/02-peta-tubuh.png" alt="Peta tubuh depan dan belakang dengan 37 zona sentuh"></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/02-peta-tubuh.png" alt="Peta tubuh depan dan belakang, satu titik ketukan di dada kiri dengan zona tersorot"></td>
     <td width="33%" valign="top"><img src="docs/screenshots/03-sensasi.png" alt="Enam pilihan sensasi nyeri berupa ikon"></td>
     <td width="33%" valign="top"><img src="docs/screenshots/04-skala-nyeri.png" alt="Slider intensitas nyeri 1 sampai 10 dengan wajah dinamis"></td>
   </tr>
